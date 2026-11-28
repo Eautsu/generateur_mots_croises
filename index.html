@@ -1,0 +1,1971 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Générateur de mots croisés — CE1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Nunito:wght@400;600;700;800&family=Fira+Mono:wght@500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+  :root{
+    --paper: #fbfaf5;
+    --line-blue: #b9d3e6;
+    --margin-red: #e07a6f;
+    --ink: #1f3b4d;
+    --ink-soft: #4a6072;
+    --chalk-green: #3c7a5d;
+    --chalk-green-dark: #2c5c45;
+    --sun: #f0a93a;
+    --grid-fill: #1f3b4d;
+    --grid-empty: #ffffff;
+    --card: #ffffff;
+    --radius: 10px;
+  }
+
+  *{ box-sizing: border-box; }
+
+  body{
+    margin: 0;
+    font-family: 'Nunito', sans-serif;
+    color: var(--ink);
+    background:
+      repeating-linear-gradient(
+        to bottom,
+        transparent 0px, transparent 27px,
+        var(--line-blue) 27px, var(--line-blue) 28px
+      ),
+      var(--paper);
+    min-height: 100vh;
+  }
+
+  .page{
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 28px 28px 80px 68px;
+    position: relative;
+  }
+
+  .page::before{
+    content: "";
+    position: absolute;
+    top: 0; bottom: 0; left: 40px;
+    width: 2px;
+    background: var(--margin-red);
+    opacity: 0.55;
+  }
+
+  header.top{
+    margin-bottom: 20px;
+  }
+
+  h1{
+    font-family: 'Patrick Hand', cursive;
+    font-size: 2.4rem;
+    color: var(--chalk-green-dark);
+    margin: 0 0 2px 0;
+    line-height: 1;
+  }
+
+  .subtitle{
+    color: var(--ink-soft);
+    font-size: 0.98rem;
+    margin: 0;
+  }
+
+  .panel{
+    background: var(--card);
+    border: 1px solid #e3ddcf;
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    margin-bottom: 18px;
+    box-shadow: 0 1px 3px rgba(31,59,77,0.06);
+  }
+
+  .panel h2{
+    font-family: 'Patrick Hand', cursive;
+    font-size: 1.35rem;
+    color: var(--chalk-green-dark);
+    margin: 0 0 10px 0;
+  }
+
+  label{
+    display:block;
+    font-weight: 700;
+    font-size: 0.85rem;
+    color: var(--ink-soft);
+    margin-bottom: 4px;
+  }
+
+  input[type="text"]{
+    width: 100%;
+    padding: 9px 11px;
+    border: 1.5px solid #d7d0bd;
+    border-radius: 7px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 1rem;
+    background: #fffef9;
+  }
+
+  textarea{
+    width: 100%;
+    min-height: 210px;
+    padding: 12px;
+    border: 1.5px solid #d7d0bd;
+    border-radius: 7px;
+    font-family: 'Fira Mono', monospace;
+    font-size: 0.88rem;
+    line-height: 1.55;
+    background: #fffef9;
+    resize: vertical;
+  }
+
+  .help{
+    font-size: 0.8rem;
+    color: var(--ink-soft);
+    margin-top: 6px;
+  }
+
+  .row{
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    margin-top: 12px;
+  }
+
+  .row > div{ flex: 1; min-width: 200px; }
+
+  button{
+    font-family: 'Nunito', sans-serif;
+    font-weight: 700;
+    font-size: 0.92rem;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 18px;
+    cursor: pointer;
+    transition: transform 0.08s ease, box-shadow 0.08s ease;
+  }
+  button:active{ transform: translateY(1px); }
+
+  .btn-primary{
+    background: var(--chalk-green);
+    color: white;
+    box-shadow: 0 2px 0 var(--chalk-green-dark);
+  }
+  .btn-primary:hover{ background: var(--chalk-green-dark); }
+
+  .btn-secondary{
+    background: #fff;
+    color: var(--ink);
+    border: 1.5px solid #d7d0bd;
+  }
+  .btn-secondary:hover{ background: #f5f2e8; }
+
+  .btn-bar{
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 14px;
+  }
+
+  .warning{
+    background: #fdf1e6;
+    border: 1px solid #f0c98a;
+    color: #8a5a1e;
+    padding: 8px 12px;
+    border-radius: 7px;
+    font-size: 0.85rem;
+    margin-top: 12px;
+  }
+
+  /* --- Level toggle + output --- */
+
+  .levels{
+    display:flex;
+    gap: 8px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+
+  .level-btn{
+    background: #fff;
+    border: 2px solid var(--chalk-green);
+    color: var(--chalk-green-dark);
+    font-family: 'Patrick Hand', cursive;
+    font-size: 1.05rem;
+    padding: 8px 18px;
+    border-radius: 999px;
+  }
+  .level-btn.active{
+    background: var(--chalk-green);
+    color: white;
+  }
+
+  .pdf-status{
+    font-size: 0.82rem;
+    color: var(--ink-soft);
+    align-self: center;
+  }
+
+  #output{ display: none; }
+  #output.ready{ display: block; }
+
+  .sheet{
+    background: var(--card);
+    border: 1px solid #e3ddcf;
+    border-radius: var(--radius);
+    padding: 24px;
+    box-shadow: 0 1px 3px rgba(31,59,77,0.06);
+  }
+
+  .sheet-title{
+    font-family: 'Patrick Hand', cursive;
+    font-size: 1.6rem;
+    color: var(--chalk-green-dark);
+    margin: 0 0 2px 0;
+  }
+
+  .sheet-sub{
+    color: var(--ink-soft);
+    font-size: 0.85rem;
+    margin: 0 0 18px 0;
+  }
+
+  .name-line{
+    display:flex;
+    gap: 24px;
+    margin-bottom: 20px;
+    font-size: 0.95rem;
+    color: var(--ink-soft);
+  }
+  .name-line span{
+    border-bottom: 1.5px solid #c8c2ae;
+    display:inline-block;
+    min-width: 220px;
+  }
+
+  .grid-wrap{
+    display: flex;
+    justify-content: center;
+    margin-bottom: 24px;
+    overflow-x: auto;
+  }
+
+  table.crossword{
+    border-collapse: collapse;
+  }
+
+  table.crossword td{
+    width: 34px;
+    height: 34px;
+    text-align: center;
+    vertical-align: middle;
+    position: relative;
+    font-family: 'Fira Mono', monospace;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  td.cell{
+    border: 1.5px solid var(--grid-fill);
+    background: var(--grid-empty);
+  }
+
+  td.blocked{
+    border: none;
+    background: transparent;
+  }
+
+  .cell .num{
+    position: absolute;
+    top: 1px;
+    left: 2px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.55rem;
+    font-weight: 800;
+    color: var(--chalk-green-dark);
+  }
+
+  .cell .letter{ opacity: 0; }
+  .sheet.show-solution .cell .letter{ opacity: 1; }
+  .sheet.level-1 .cell.given{ background: #eef6f1; }
+  .sheet.level-1 .cell.given .letter{ opacity: 1; }
+
+  .clues{
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 28px;
+  }
+  @media (max-width: 640px){
+    .clues{ grid-template-columns: 1fr; }
+  }
+
+  .clues h3{
+    font-family: 'Patrick Hand', cursive;
+    font-size: 1.2rem;
+    color: var(--chalk-green-dark);
+    border-bottom: 2px solid var(--line-blue);
+    padding-bottom: 4px;
+    margin: 0 0 10px 0;
+  }
+
+  .clue-item{
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin-bottom: 8px;
+    font-size: 0.95rem;
+    line-height: 1.35;
+  }
+
+  .clue-num{
+    font-weight: 800;
+    color: var(--chalk-green-dark);
+    min-width: 20px;
+  }
+
+  .clue-visual{
+    width: 52px;
+    height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .clue-img{
+    font-size: 2.4rem;
+    line-height: 1;
+  }
+
+  .clue-img-img{
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    border-radius: 4px;
+  }
+
+  .clue-def{ color: var(--ink); }
+
+  .clue-given{
+    color: var(--ink-soft);
+    font-style: italic;
+    font-size: 0.68rem;
+    line-height: 1.15;
+    text-align: center;
+  }
+
+  /* --- Image editor (niveau 1) --- */
+
+  .image-row{
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 4px;
+    border-bottom: 1px solid #ece7d8;
+  }
+  .image-row:last-child{ border-bottom: none; }
+
+  .thumb{
+    width: 42px;
+    height: 42px;
+    border: 1.5px dashed #cfc7ac;
+    border-radius: 7px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    background: #fffef9;
+    overflow: hidden;
+  }
+  .thumb img{
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  .emoji-preview{ font-size: 1.4rem; }
+
+  .image-row-word{
+    font-weight: 800;
+    color: var(--ink);
+    min-width: 110px;
+    font-size: 0.92rem;
+  }
+
+  .emoji-input{
+    width: 52px;
+    padding: 6px 8px;
+    border: 1.5px solid #d7d0bd;
+    border-radius: 7px;
+    text-align: center;
+    font-size: 1rem;
+    background: #fffef9;
+  }
+  .emoji-input:disabled{
+    opacity: 0.45;
+    background: #f2efe4;
+  }
+
+  .upload-btn{
+    background: #fff;
+    color: var(--chalk-green-dark);
+    border: 1.5px solid var(--chalk-green);
+    border-radius: 7px;
+    padding: 7px 12px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .upload-btn:hover{ background: #eef6f1; }
+  .upload-btn.disabled{
+    opacity: 0.45;
+    pointer-events: none;
+  }
+
+  .nonimg-toggle{
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--ink-soft);
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .nonimg-toggle input{
+    width: auto;
+    cursor: pointer;
+  }
+
+  .btn-small{
+    padding: 6px 10px;
+    font-size: 0.8rem;
+  }
+
+  .unplaced-note{
+    font-size: 0.8rem;
+    color: var(--margin-red);
+    margin-top: 16px;
+  }
+
+
+  /* --- Tableau de saisie des mots (v4) --- */
+  .word-head, .word-row{
+    display: grid;
+    grid-template-columns: 26px minmax(120px, 1fr) minmax(200px, 2fr) 220px 34px;
+    gap: 10px;
+    align-items: start;
+  }
+  .word-head{
+    font-weight: 800;
+    font-size: 0.78rem;
+    color: var(--ink-soft);
+    padding: 0 4px 6px;
+    border-bottom: 2px solid var(--line-blue);
+  }
+  .word-row{
+    padding: 9px 4px;
+    border-bottom: 1px solid #ece7d8;
+  }
+  .word-row.active{ background: #f6faf7; }
+  .row-num{
+    font-weight: 800;
+    color: var(--chalk-green-dark);
+    padding-top: 9px;
+    text-align: right;
+    font-size: 0.85rem;
+  }
+  .word-row input.w-word{
+    text-transform: uppercase;
+    font-weight: 700;
+  }
+  .word-row input.w-word.invalid{ border-color: var(--margin-red); background: #fdf3f1; }
+  .word-row textarea.w-def{
+    min-height: 40px;
+    height: 40px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.92rem;
+    line-height: 1.3;
+    padding: 8px 10px;
+  }
+  .def-count{
+    font-size: 0.72rem;
+    color: var(--ink-soft);
+    margin-top: 2px;
+  }
+  .def-count.long{ color: #a8641a; font-weight: 700; }
+
+  .img-cell{
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+  }
+  .drop{
+    width: 56px;
+    height: 56px;
+    border: 1.8px dashed #cfc7ac;
+    border-radius: 8px;
+    background: #fffef9;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    overflow: hidden;
+    position: relative;
+  }
+  .drop:hover, .drop:focus-visible, .drop.over{ border-color: var(--chalk-green); background: #eef6f1; outline: none; }
+  .drop img{ width: 100%; height: 100%; object-fit: contain; }
+  .drop .emoji-preview{ font-size: 1.8rem; }
+  .drop .drop-hint{ font-size: 0.62rem; color: var(--ink-soft); text-align: center; line-height: 1.1; padding: 2px; }
+  .drop.disabled{ opacity: 0.4; pointer-events: none; }
+  .drop.busy::after{
+    content: "…"; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    background: rgba(255,255,255,0.8); font-weight: 800; color: var(--chalk-green-dark);
+  }
+  .img-side{ display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .img-side .emoji-input{ width: 64px; }
+  .img-side .mini{
+    background: none; border: none; padding: 0; color: var(--margin-red);
+    font-size: 0.75rem; font-weight: 700; text-align: left; cursor: pointer;
+  }
+  .row-del{
+    background: none; border: none; color: #b5ab90; font-size: 1.1rem;
+    padding: 6px 4px; cursor: pointer; border-radius: 6px;
+  }
+  .row-del:hover{ color: var(--margin-red); background: #fdf3f1; }
+
+  .list-footer{
+    display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-top: 10px;
+  }
+  .word-counter{ font-size: 0.85rem; color: var(--ink-soft); font-weight: 700; }
+  .word-counter.many{ color: #a8641a; }
+
+  details.import-box{
+    margin-top: 14px;
+    border: 1px solid #e3ddcf;
+    border-radius: 8px;
+    padding: 8px 12px;
+    background: #fffef9;
+  }
+  details.import-box summary{ cursor: pointer; font-weight: 700; color: var(--chalk-green-dark); font-size: 0.9rem; }
+  details.import-box textarea{ min-height: 120px; margin-top: 8px; }
+
+  .info{
+    background: #eef6f1;
+    border: 1px solid #bcd9c8;
+    color: var(--chalk-green-dark);
+    padding: 8px 12px;
+    border-radius: 7px;
+    font-size: 0.85rem;
+    margin-top: 12px;
+  }
+  .stale-note{
+    background: #fdf1e6; border: 1px solid #f0c98a; color: #8a5a1e;
+    padding: 8px 12px; border-radius: 7px; font-size: 0.88rem; margin-bottom: 12px; display: none;
+  }
+  .stale-note.show{ display: block; }
+
+  @media (max-width: 760px){
+    .word-head{ display: none; }
+    .word-row{ grid-template-columns: 26px 1fr 34px; }
+    .word-row .c-def, .word-row .c-img{ grid-column: 2 / 3; }
+    .word-row .row-del{ grid-column: 3; grid-row: 1; }
+  }
+
+  /* print */
+  @media print{
+    body{ background: white; }
+    .no-print{ display: none !important; }
+    .page::before{ display: none; }
+    .page{ padding: 0; max-width: 100%; }
+    .sheet{ box-shadow: none; border: none; padding: 0; }
+    #output.ready{ display: block; }
+  }
+</style>
+
+<style id="mc-aide-style">
+  #mc-aide-btn{
+    position: fixed; top: 14px; right: 14px; z-index: 9000;
+    font: 600 15px/1 system-ui, -apple-system, "Segoe UI", sans-serif;
+    background: #fff; color: #1F3B4D; border: 2px solid #2C5C45; border-radius: 999px;
+    padding: 9px 16px; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,.12);
+  }
+  #mc-aide-btn:hover, #mc-aide-btn:focus-visible{ background: #EEF6F1; outline: none; }
+  @media screen and (max-width: 760px){
+    body{ padding-top: 54px; }
+    #mc-aide-btn{ position: absolute; top: 10px; }
+  }
+  #mc-aide-fond{
+    position: fixed; inset: 0; z-index: 9500; background: rgba(20,35,45,.45);
+    display: none; align-items: flex-start; justify-content: center; padding: 4vh 12px;
+  }
+  #mc-aide-fond.ouvert{ display: flex; }
+  #mc-aide-fenetre{
+    background: #fff; color: #1F3B4D; width: min(760px, 100%); max-height: 92vh; overflow: auto;
+    border-radius: 12px; box-shadow: 0 10px 40px rgba(0,0,0,.25);
+    font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; padding: 22px 28px 26px;
+  }
+  #mc-aide-fenetre .mc-aide-entete{ display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+  #mc-aide-fenetre .mc-aide-entete h1{ flex: 1; margin: 0; font-size: 1.5rem; color: #2C5C45; }
+  #mc-aide-fenetre .mc-aide-sous-titre{ margin: 0 0 8px; color: #4A6072; font-style: italic; }
+  #mc-aide-fenetre h2{ font-size: 1.1rem; color: #2C5C45; border-bottom: 2px solid #2C5C45; padding-bottom: 3px; margin: 20px 0 8px; }
+  #mc-aide-fenetre ul, #mc-aide-fenetre ol{ padding-left: 1.4em; margin: 6px 0; }
+  #mc-aide-fenetre li{ margin: 4px 0; }
+  #mc-aide-fenetre p{ margin: 6px 0; }
+  #mc-aide-fenetre .mc-aide-code{ font-family: "Courier New", monospace; background: #EEF6F1; padding: 6px 10px; border-radius: 6px; display: inline-block; }
+  #mc-aide-fenetre .mc-aide-note{ color: #4A6072; font-style: italic; font-size: .95rem; }
+  #mc-aide-fenetre table{ border-collapse: collapse; width: 100%; margin: 6px 0; }
+  #mc-aide-fenetre th, #mc-aide-fenetre td{ border: 1px solid #c9d8cf; padding: 6px 10px; text-align: left; vertical-align: top; }
+  #mc-aide-fenetre th{ background: #EEF6F1; color: #2C5C45; }
+  #mc-aide-fenetre .mc-aide-actions button{
+    font: 600 14px/1 system-ui, sans-serif; border-radius: 8px; padding: 8px 12px; cursor: pointer;
+    border: 1px solid #2C5C45; background: #fff; color: #2C5C45;
+  }
+  #mc-aide-fenetre .mc-aide-actions{ display: flex; gap: 8px; }
+  #mc-aide-fenetre .mc-aide-pied{ margin-top: 18px; font-size: .85rem; color: #4A6072; }
+  @media print{
+    body.mc-aide-impression > *:not(#mc-aide-fond){ display: none !important; }
+    body.mc-aide-impression #mc-aide-fond{ position: static; display: block; background: none; padding: 0; }
+    body.mc-aide-impression #mc-aide-fenetre{ box-shadow: none; max-height: none; overflow: visible; width: 100%; padding: 0; }
+    body.mc-aide-impression .mc-aide-actions{ display: none !important; }
+    #mc-aide-btn{ display: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="top no-print">
+    <h1>Générateur de mots croisés</h1>
+    <p class="subtitle">Niveau 1 : indices en images · Niveau 2 : définitions accessibles CE1 · deux grilles différentes, à faire l'une après l'autre</p>
+  </header>
+
+  <div class="panel no-print">
+    <h2>1. Les mots</h2>
+    <div class="row">
+      <div>
+        <label for="gridTitle">Titre de la grille</label>
+        <input type="text" id="gridTitle" value="Mots croisés — la classe">
+      </div>
+    </div>
+
+    <p class="help" style="margin-top:14px;">Une ligne par mot. Pour l'image : cliquez sur la case, glissez une image dessus, ou copiez une image puis faites Ctrl+V sur la ligne. Sans image, l'emoji sert d'indice.</p>
+
+    <div class="word-head" style="margin-top:8px;">
+      <span></span><span>Mot</span><span>Définition (niveau 2)</span><span>Image ou emoji (niveau 1)</span><span></span>
+    </div>
+    <div id="wordRows"></div>
+
+    <div class="list-footer">
+      <button class="btn-secondary" type="button" onclick="addRow(true)">+ Ajouter un mot</button>
+      <span class="word-counter" id="wordCounter"></span>
+    </div>
+
+    <details class="import-box" id="importBox">
+      <summary>Coller une liste de mots (depuis un fichier texte ou un tableur)</summary>
+      <p class="help">Un mot par ligne. Séparez les colonnes par un point-virgule ou une tabulation (copier-coller depuis un tableur). Formats acceptés :<br>
+        <code>MOT ; emoji ; définition</code> &nbsp;·&nbsp; <code>MOT ; définition</code> &nbsp;·&nbsp; <code>MOT</code> seul</p>
+      <textarea id="importText" placeholder="RENARD ; 🦊 ; Animal rusé qui vit dans un terrier"></textarea>
+      <div class="btn-bar">
+        <button class="btn-secondary" type="button" onclick="importList(false)">Ajouter à la liste</button>
+        <button class="btn-secondary" type="button" onclick="importList(true)">Remplacer la liste</button>
+      </div>
+    </details>
+
+    <div class="btn-bar">
+      <button class="btn-primary" onclick="generate()">Générer la grille</button>
+      <button class="btn-secondary" onclick="saveListFile()">💾 Enregistrer la liste</button>
+      <button class="btn-secondary" type="button" onclick="document.getElementById('openListInput').click()">📂 Ouvrir une liste</button>
+      <input type="file" id="openListInput" accept=".json,application/json" style="display:none">
+      <button class="btn-secondary" onclick="loadDefault()">Recharger l'exemple</button>
+      <button class="btn-secondary" onclick="resetGrid()">Réinitialiser</button>
+      <input type="file" id="rowFileInput" accept="image/*" style="display:none">
+    </div>
+    <div id="warnings"></div>
+  </div>
+
+  <div id="output">
+    <div class="stale-note no-print" id="staleNote">La liste de mots a changé : cliquez sur « Générer la grille » pour mettre la grille à jour.</div>
+    <div class="levels no-print">
+      <button class="level-btn" id="btn-lvl1" onclick="setLevel(1)">Niveau 1 — images</button>
+      <button class="level-btn" id="btn-corr1" onclick="setLevel('corr1')">Corrigé niveau 1</button>
+      <button class="level-btn" id="btn-lvl2" onclick="setLevel(2)">Niveau 2 — définitions</button>
+      <button class="level-btn" id="btn-corr2" onclick="setLevel('corr2')">Corrigé niveau 2</button>
+      <button class="btn-secondary" onclick="window.print()">🖨️ Imprimer (aperçu à l'écran)</button>
+      <button class="btn-primary" id="btnPdf" onclick="generatePDF()">⬇️ Télécharger le PDF</button>
+      <span class="pdf-status" id="pdfStatus"></span>
+    </div>
+    <div id="sizeInfo" class="no-print"></div>
+
+    <div class="sheet" id="sheet">
+      <p class="sheet-title" id="sheetTitle"></p>
+      <p class="sheet-sub" id="sheetSub"></p>
+      <div class="name-line no-print-hide">Prénom : <span>&nbsp;</span> Date : <span>&nbsp;</span></div>
+
+      <div class="grid-wrap">
+        <table class="crossword" id="gridTable"></table>
+      </div>
+
+      <div class="clues" id="cluesArea"></div>
+
+      <div class="unplaced-note" id="unplacedNote"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+/* ---------------------------------------------------------
+   Saisie des mots : une ligne par mot (mot, définition, image)
+--------------------------------------------------------- */
+
+const LIMITS = {
+  conseilMax: 20,      // au-delà : grille grande, indices sur plusieurs pages
+  maxMots: 50,         // au-delà : la génération est refusée
+  defConseil: 15,      // mots par définition conseillés pour un CE1
+  imgMaxPx: 320,       // côté maximal des images après réduction
+  fichierMaxMo: 40     // taille maximale d'un fichier image importé
+};
+
+const DEFAULT_WORDS = `CARTABLE;🎒;Je le porte sur mon dos pour aller à l'école.
+STYLO;🖊️;J'écris avec lui, il a de l'encre à l'intérieur.
+GOMME;🧼;Elle efface mes erreurs de crayon.
+CRAYON;✏️;Je dessine et j'écris avec lui, il faut le tailler.
+REGLE;📏;Elle m'aide à tracer des traits bien droits.
+TABLEAU;🖼️;La maîtresse écrit dessus avec une craie.
+LIVRE;📖;Je l'ouvre pour lire une histoire.
+CAHIER;📓;J'écris mes leçons dedans, il a des pages.
+TROUSSE;🎒;Je range mes crayons et mon stylo dedans.
+CLASSE;🏫;C'est la pièce où je travaille avec mes camarades.`;
+
+const STORAGE_KEY = 'mots_croises_v4';
+let rows = [];          // {id, word, def, emoji, image, nonImageable}
+let nextRowId = 1;
+let activeRowId = null; // ligne visée par Ctrl+V
+let pickTargetId = null;
+let activeLevel = 2;
+
+function stripAccents(s){
+  return s.normalize('NFD').replace(/[̀-ͯ]/g,'');
+}
+function cleanWord(w){
+  return stripAccents(w || '').toUpperCase().replace(/[^A-Z]/g,'');
+}
+function escapeHtml(s){
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function countWords(s){
+  const t = (s || '').trim();
+  return t ? t.split(/\s+/).length : 0;
+}
+function isEmoji(s){
+  return !!s && /\p{Extended_Pictographic}|\p{Regional_Indicator}/u.test(s) && s.length <= 12;
+}
+
+function newRow(data){
+  return Object.assign({ id: nextRowId++, word: '', def: '', emoji: '', image: null, nonImageable: false }, data || {});
+}
+function findRow(id){ return rows.find(r => r.id === id); }
+
+/* ---------- Analyse d'une liste collée ---------- */
+function parseListText(raw){
+  const out = [];
+  for (let line of raw.split(/\r?\n/)){
+    line = line.trim();
+    if (!line) continue;
+    const parts = line.split(/\t|;/).map(p => p.trim());
+    const word = parts[0];
+    if (!word) continue;
+    let emoji = '', def = '';
+    const rest = parts.slice(1).filter(p => p !== '');
+    if (rest.length === 1){
+      if (isEmoji(rest[0])) emoji = rest[0]; else def = rest[0];
+    } else if (rest.length >= 2){
+      if (isEmoji(rest[0])){ emoji = rest[0]; def = rest.slice(1).join(' ; '); }
+      else if (isEmoji(rest[rest.length-1])){ emoji = rest[rest.length-1]; def = rest.slice(0,-1).join(' ; '); }
+      else { def = rest.join(' ; '); }
+    }
+    out.push(newRow({ word: word.toUpperCase(), def, emoji }));
+  }
+  return out;
+}
+
+function importList(replace){
+  const box = document.getElementById('importText');
+  const added = parseListText(box.value);
+  if (!added.length){ showWarnings(['Aucun mot trouvé dans le texte collé.']); return; }
+  if (replace) rows = added;
+  else {
+    rows = rows.filter(r => r.word.trim() || r.def.trim() || r.image) .concat(added);
+  }
+  box.value = '';
+  document.getElementById('importBox').open = false;
+  renderRows(); markStale(); saveLocal();
+  showWarnings([], [added.length + ' mot' + (added.length > 1 ? 's' : '') + ' ajouté' + (added.length > 1 ? 's' : '') + ' à la liste.']);
+}
+
+function loadDefault(){
+  if (hasContent() && !confirm("Remplacer la liste actuelle par l'exemple ?")) return;
+  rows = parseListText(DEFAULT_WORDS);
+  renderRows(); markStale(); saveLocal();
+}
+function hasContent(){
+  return rows.some(r => r.word.trim() || r.def.trim() || r.image);
+}
+
+/* ---------- Affichage des lignes ---------- */
+function thumbHtml(r){
+  if (r.image) return '<img src="' + r.image + '" alt="">';
+  if (r.emoji) return '<span class="emoji-preview">' + escapeHtml(r.emoji) + '</span>';
+  return '<span class="drop-hint">Cliquer ou glisser une image</span>';
+}
+
+function rowHtml(r, i){
+  const n = countWords(r.def);
+  const invalid = r.word.trim() && cleanWord(r.word).length < 2;
+  return '' +
+  '<div class="word-row" data-id="' + r.id + '">' +
+    '<span class="row-num">' + (i + 1) + '</span>' +
+    '<div class="c-word"><input type="text" class="w-word' + (invalid ? ' invalid' : '') + '" value="' + escapeHtml(r.word) + '" placeholder="MOT" aria-label="Mot ' + (i+1) + '"></div>' +
+    '<div class="c-def"><textarea class="w-def" placeholder="Définition simple" aria-label="Définition du mot ' + (i+1) + '">' + escapeHtml(r.def) + '</textarea>' +
+      '<div class="def-count' + (n > LIMITS.defConseil ? ' long' : '') + '">' + defCountText(n) + '</div></div>' +
+    '<div class="c-img img-cell">' +
+      '<div class="drop' + (r.nonImageable ? ' disabled' : '') + '" tabindex="0" role="button" title="Cliquer pour choisir une image, ou glisser une image ici" aria-label="Image du mot ' + (i+1) + '">' + thumbHtml(r) + '</div>' +
+      '<div class="img-side">' +
+        '<input type="text" class="emoji-input w-emoji" value="' + escapeHtml(r.emoji) + '" placeholder="emoji" maxlength="12" title="Emoji utilisé si aucune image n’est choisie"' + (r.nonImageable ? ' disabled' : '') + '>' +
+        '<label class="nonimg-toggle" title="Pour les mots impossibles à illustrer (PARMI, COMMENT…) : au niveau 1, le mot est écrit directement dans la grille."><input type="checkbox" class="w-nonimg"' + (r.nonImageable ? ' checked' : '') + '> Pas d’image</label>' +
+        (r.image && !r.nonImageable ? '<button type="button" class="mini w-clear">Retirer l’image</button>' : '') +
+      '</div>' +
+    '</div>' +
+    '<button type="button" class="row-del" title="Supprimer ce mot" aria-label="Supprimer le mot ' + (i+1) + '">🗑</button>' +
+  '</div>';
+}
+
+function defCountText(n){
+  if (!n) return '';
+  return n + ' mot' + (n > 1 ? 's' : '') + (n > LIMITS.defConseil ? ' — un peu long pour un CE1' : '');
+}
+
+function renderRows(){
+  if (!rows.length) rows.push(newRow());
+  const box = document.getElementById('wordRows');
+  box.innerHTML = rows.map(rowHtml).join('');
+  updateCounter();
+}
+
+function updateCounter(){
+  const n = rows.filter(r => cleanWord(r.word).length >= 2).length;
+  const c = document.getElementById('wordCounter');
+  let txt = n + ' mot' + (n > 1 ? 's' : '');
+  if (n < 3) txt += ' — il en faut au moins 3';
+  else if (n > LIMITS.maxMots) txt += ' — maximum ' + LIMITS.maxMots;
+  else if (n > LIMITS.conseilMax) txt += ' — conseillé : 20 au plus (au-delà, cases plus petites et indices sur 2 pages)';
+  c.textContent = txt;
+  c.classList.toggle('many', n > LIMITS.conseilMax || n < 3);
+}
+
+function addRow(focus, data){
+  const r = newRow(data);
+  rows.push(r);
+  renderRows(); saveLocal();
+  if (focus){
+    const inp = document.querySelector('.word-row[data-id="' + r.id + '"] .w-word');
+    if (inp) inp.focus();
+  }
+  return r;
+}
+
+/* ---------- Événements du tableau (délégation) ---------- */
+function rowIdFrom(el){
+  const rowEl = el.closest('.word-row');
+  return rowEl ? Number(rowEl.getAttribute('data-id')) : null;
+}
+
+function setupRowEvents(){
+  const box = document.getElementById('wordRows');
+
+  box.addEventListener('input', e => {
+    const id = rowIdFrom(e.target); const r = findRow(id); if (!r) return;
+    if (e.target.classList.contains('w-word')){
+      r.word = e.target.value;
+      e.target.classList.toggle('invalid', !!r.word.trim() && cleanWord(r.word).length < 2);
+      updateCounter(); markStale();
+    } else if (e.target.classList.contains('w-def')){
+      r.def = e.target.value;
+      const n = countWords(r.def);
+      const cnt = e.target.parentElement.querySelector('.def-count');
+      cnt.textContent = defCountText(n);
+      cnt.classList.toggle('long', n > LIMITS.defConseil);
+      autoGrow(e.target);
+      liveUpdate();
+    } else if (e.target.classList.contains('w-emoji')){
+      r.emoji = e.target.value.trim();
+      if (!r.image){
+        const d = e.target.closest('.word-row').querySelector('.drop');
+        d.innerHTML = thumbHtml(r);
+      }
+      liveUpdate();
+    }
+    saveLocal();
+  });
+
+  box.addEventListener('change', e => {
+    if (!e.target.classList.contains('w-nonimg')) return;
+    const r = findRow(rowIdFrom(e.target)); if (!r) return;
+    r.nonImageable = e.target.checked;
+    renderRows(); liveUpdate(); saveLocal();
+  });
+
+  box.addEventListener('click', e => {
+    const id = rowIdFrom(e.target); const r = findRow(id); if (!r) return;
+    if (e.target.closest('.row-del')){
+      rows = rows.filter(x => x.id !== id);
+      renderRows(); markStale(); saveLocal();
+    } else if (e.target.closest('.w-clear')){
+      r.image = null; renderRows(); liveUpdate(); saveLocal();
+    } else if (e.target.closest('.drop')){
+      pickTargetId = id;
+      document.getElementById('rowFileInput').click();
+    }
+  });
+
+  box.addEventListener('keydown', e => {
+    if (e.target.closest('.drop') && (e.key === 'Enter' || e.key === ' ')){
+      e.preventDefault(); pickTargetId = rowIdFrom(e.target);
+      document.getElementById('rowFileInput').click();
+    }
+    // Entrée dans le champ « mot » de la dernière ligne : nouvelle ligne
+    if (e.key === 'Enter' && e.target.classList.contains('w-word')){
+      e.preventDefault();
+      e.target.closest('.word-row').querySelector('.w-def').focus();
+    }
+    if (e.key === 'Enter' && !e.shiftKey && e.target.classList.contains('w-def')){
+      e.preventDefault();
+      const id = rowIdFrom(e.target);
+      const idx = rows.findIndex(x => x.id === id);
+      if (idx === rows.length - 1) addRow(true);
+      else document.querySelector('.word-row[data-id="' + rows[idx+1].id + '"] .w-word').focus();
+    }
+  });
+
+  box.addEventListener('focusin', e => {
+    const id = rowIdFrom(e.target); if (!id) return;
+    activeRowId = id;
+    document.querySelectorAll('.word-row.active').forEach(el => el.classList.remove('active'));
+    e.target.closest('.word-row').classList.add('active');
+  });
+
+  // Glisser-déposer une image sur la case
+  box.addEventListener('dragover', e => {
+    const d = e.target.closest('.drop'); if (!d) return;
+    e.preventDefault(); d.classList.add('over');
+  });
+  box.addEventListener('dragleave', e => {
+    const d = e.target.closest('.drop'); if (d) d.classList.remove('over');
+  });
+  box.addEventListener('drop', e => {
+    const d = e.target.closest('.drop'); if (!d) return;
+    e.preventDefault(); d.classList.remove('over');
+    const f = [...(e.dataTransfer.files || [])].find(f => f.type.startsWith('image/'));
+    if (f) setRowImage(rowIdFrom(d), f);
+    else showWarnings(['Ce que vous avez glissé n’est pas un fichier image. Enregistrez d’abord l’image sur l’ordinateur, ou copiez-la puis faites Ctrl+V.']);
+  });
+
+  document.getElementById('rowFileInput').addEventListener('change', e => {
+    const f = e.target.files[0];
+    if (f && pickTargetId) setRowImage(pickTargetId, f);
+    e.target.value = '';
+  });
+
+  // Coller une image (Ctrl+V) sur la ligne active
+  document.addEventListener('paste', e => {
+    const items = [...((e.clipboardData && e.clipboardData.items) || [])];
+    const it = items.find(i => i.type && i.type.startsWith('image/'));
+    if (!it) return;
+    const target = activeRowId && findRow(activeRowId);
+    if (!target){ showWarnings(['Cliquez d’abord sur la ligne du mot, puis faites Ctrl+V pour coller l’image.']); return; }
+    e.preventDefault();
+    setRowImage(target.id, it.getAsFile());
+  });
+
+  document.getElementById('gridTitle').addEventListener('input', () => { saveLocal(); liveUpdate(); });
+  document.getElementById('openListInput').addEventListener('change', openListFile);
+}
+
+function autoGrow(ta){
+  ta.style.height = '40px';
+  ta.style.height = Math.min(ta.scrollHeight + 2, 160) + 'px';
+}
+
+/* ---------- Images : réduction automatique à l'import ---------- */
+function shrinkImage(file){
+  return new Promise((resolve, reject) => {
+    if (!file || !file.type.startsWith('image/')) return reject('Ce fichier n’est pas une image.');
+    if (file.size > LIMITS.fichierMaxMo * 1024 * 1024) return reject('Image trop lourde (' + Math.round(file.size/1048576) + ' Mo). Maximum : ' + LIMITS.fichierMaxMo + ' Mo.');
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      let w = img.naturalWidth || 300, h = img.naturalHeight || 300;
+      const scale = Math.min(1, LIMITS.imgMaxPx / Math.max(w, h));
+      w = Math.max(1, Math.round(w * scale)); h = Math.max(1, Math.round(h * scale));
+      const c = document.createElement('canvas'); c.width = w; c.height = h;
+      const ctx = c.getContext('2d');
+      const keepAlpha = /png|gif|webp|svg/.test(file.type);
+      if (!keepAlpha){ ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h); }
+      ctx.drawImage(img, 0, 0, w, h);
+      URL.revokeObjectURL(url);
+      resolve(keepAlpha ? c.toDataURL('image/png') : c.toDataURL('image/jpeg', 0.88));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject('Image illisible par le navigateur (format non pris en charge ?).'); };
+    img.src = url;
+  });
+}
+
+async function setRowImage(id, file){
+  const r = findRow(id); if (!r) return;
+  if (r.nonImageable){ showWarnings(['Ce mot est coché « Pas d’image » : décochez la case pour lui ajouter une image.']); return; }
+  const d = document.querySelector('.word-row[data-id="' + id + '"] .drop');
+  if (d) d.classList.add('busy');
+  try {
+    r.image = await shrinkImage(file);
+    renderRows(); liveUpdate(); saveLocal();
+  } catch (msg){
+    if (d) d.classList.remove('busy');
+    showWarnings([String(msg)]);
+  }
+}
+
+/* ---------- Enregistrer / ouvrir une liste ---------- */
+function snapshot(){
+  return {
+    format: 'mots-croises-ce1', version: 4,
+    titre: document.getElementById('gridTitle').value,
+    mots: rows.filter(r => r.word.trim() || r.def.trim() || r.image)
+              .map(r => ({ mot: r.word, definition: r.def, emoji: r.emoji, image: r.image, sansImage: r.nonImageable }))
+  };
+}
+function restore(data){
+  if (!data || !Array.isArray(data.mots)) throw new Error('format');
+  document.getElementById('gridTitle').value = data.titre || 'Mots croisés — la classe';
+  rows = data.mots.map(m => newRow({
+    word: String(m.mot || '').toUpperCase(), def: m.definition || '', emoji: m.emoji || '',
+    image: (typeof m.image === 'string' && m.image.startsWith('data:image/')) ? m.image : null,
+    nonImageable: !!m.sansImage
+  }));
+}
+function saveListFile(){
+  const data = snapshot();
+  const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = sanitizeFilename(data.titre).replace(/\.pdf$/, '') + '.json';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+function openListFile(e){
+  const f = e.target.files[0]; e.target.value = '';
+  if (!f) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      restore(JSON.parse(reader.result));
+      renderRows(); markStale(); saveLocal();
+      showWarnings([], ['Liste « ' + escapeHtml(document.getElementById('gridTitle').value) + ' » ouverte : ' + rows.length + ' mots.']);
+    } catch (err){
+      showWarnings(['Ce fichier n’est pas une liste enregistrée par le générateur.']);
+    }
+  };
+  reader.readAsText(f);
+}
+
+/* Sauvegarde automatique dans le navigateur (rien n'est envoyé sur internet) */
+let saveTimer = null;
+function saveLocal(){
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(snapshot())); }
+    catch (e){
+      try { // trop lourd avec les images : on garde au moins les mots
+        const s = snapshot(); s.mots.forEach(m => m.image = null);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(s));
+      } catch (e2){}
+    }
+  }, 400);
+}
+function loadLocal(){
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return false;
+    restore(JSON.parse(raw));
+    return rows.length > 0;
+  } catch (e){ return false; }
+}
+
+/* ---------- Messages ---------- */
+function showWarnings(warns, infos){
+  const box = document.getElementById('warnings');
+  box.innerHTML =
+    (warns && warns.length ? '<div class="warning">' + warns.join('<br>') + '</div>' : '') +
+    (infos && infos.length ? '<div class="info">' + infos.join('<br>') + '</div>' : '');
+}
+
+function resetGrid(){
+  if (hasContent() && !confirm('Effacer tous les mots, définitions et images ?')) return;
+  rows = [newRow()];
+  document.getElementById('gridTitle').value = 'Mots croisés — la classe';
+  currentLayout = null; currentEntries = null;
+  layouts = { 1: null, 2: null }; entriesSets = { 1: null, 2: null };
+  activeLevel = 2;
+  document.getElementById('output').classList.remove('ready');
+  ['gridTable','cluesArea','warnings','sizeInfo'].forEach(id => document.getElementById(id).innerHTML = '');
+  document.getElementById('unplacedNote').textContent = '';
+  document.getElementById('pdfStatus').textContent = '';
+  document.getElementById('staleNote').classList.remove('show');
+  document.querySelectorAll('.level-btn').forEach(b => b.classList.remove('active'));
+  renderRows(); saveLocal();
+}
+
+/* ---------------------------------------------------------
+   Crossword placement algorithm
+   Greedy: at each round, evaluate every unplaced word against
+   the current grid, place the one with the best intersection
+   score; if nothing intersects, start a new disconnected row
+   with the longest remaining word.
+--------------------------------------------------------- */
+
+function attemptLayout(words){
+  // words: array of {clean, ...}, we only need .clean for layout
+  const grid = {}; // "x,y" -> letter
+  const placed = []; // {entry, x, y, dir}
+  const remaining = words.slice();
+
+  function cellFilled(x,y){ return grid[x+','+y]; }
+
+  function canPlace(word, x, y, dir){
+    const len = word.length;
+    // boundary cells before/after must be empty
+    const bx = dir==='H' ? x-1 : x;
+    const by = dir==='H' ? y : y-1;
+    if (cellFilled(bx,by) !== undefined) return false;
+    const ax = dir==='H' ? x+len : x;
+    const ay = dir==='H' ? y : y+len;
+    if (cellFilled(ax,ay) !== undefined) return false;
+
+    for (let i=0;i<len;i++){
+      const cx = dir==='H' ? x+i : x;
+      const cy = dir==='H' ? y : y+i;
+      const existing = cellFilled(cx,cy);
+      if (existing !== undefined && existing !== word[i]) return false;
+      const isIntersection = existing === word[i];
+      if (!isIntersection){
+        let n1x,n1y,n2x,n2y;
+        if (dir==='H'){ n1x=cx; n1y=cy-1; n2x=cx; n2y=cy+1; }
+        else { n1x=cx-1; n1y=cy; n2x=cx+1; n2y=cy; }
+        if (cellFilled(n1x,n1y)!==undefined || cellFilled(n2x,n2y)!==undefined) return false;
+      }
+    }
+    return true;
+  }
+
+  function scorePlacement(word, x, y, dir){
+    let score = 0;
+    for (let i=0;i<word.length;i++){
+      const cx = dir==='H' ? x+i : x;
+      const cy = dir==='H' ? y : y+i;
+      if (cellFilled(cx,cy) === word[i]) score++;
+    }
+    return score;
+  }
+
+  function doPlace(entry, x, y, dir){
+    const word = entry.clean;
+    for (let i=0;i<word.length;i++){
+      const cx = dir==='H' ? x+i : x;
+      const cy = dir==='H' ? y : y+i;
+      grid[cx+','+cy] = word[i];
+    }
+    placed.push({ entry, x, y, dir });
+  }
+
+  function findBestPlacement(entry){
+    const word = entry.clean;
+    let best = null, bestScore = -1;
+    for (const p of placed){
+      const other = p.entry.clean;
+      for (let a=0;a<word.length;a++){
+        for (let b=0;b<other.length;b++){
+          if (word[a] !== other[b]) continue;
+          const dir = p.dir === 'H' ? 'V' : 'H';
+          let x,y;
+          if (dir === 'V'){ x = p.x + b; y = p.y - a; }
+          else { x = p.x - a; y = p.y + b; }
+          if (canPlace(word, x, y, dir)){
+            const sc = scorePlacement(word, x, y, dir);
+            if (sc > bestScore){ bestScore = sc; best = {x,y,dir}; }
+          }
+        }
+      }
+    }
+    return { best, bestScore };
+  }
+
+  // seed: first (longest) word placed horizontally at origin
+  remaining.sort((a,b) => b.clean.length - a.clean.length);
+  const seed = remaining.shift();
+  doPlace(seed, 0, 0, 'H');
+
+  let disconnectedCount = 0;
+
+  while (remaining.length){
+    let chosenIdx = -1, chosenPlacement = null, chosenScore = -1;
+    for (let i=0;i<remaining.length;i++){
+      const { best, bestScore } = findBestPlacement(remaining[i]);
+      if (best && bestScore > chosenScore){
+        chosenScore = bestScore; chosenPlacement = best; chosenIdx = i;
+      }
+    }
+    if (chosenIdx === -1){
+      // nothing intersects: drop the longest remaining word on a new row
+      remaining.sort((a,b) => b.clean.length - a.clean.length);
+      const entry = remaining.shift();
+      const ys = placed.map(p => p.dir === 'H' ? p.y : p.y + p.entry.clean.length - 1);
+      const newY = Math.max(...ys) + 2;
+      doPlace(entry, 0, newY, 'H');
+      disconnectedCount++;
+    } else {
+      const entry = remaining.splice(chosenIdx,1)[0];
+      doPlace(entry, chosenPlacement.x, chosenPlacement.y, chosenPlacement.dir);
+    }
+  }
+
+  // bounding box
+  let minX=Infinity, minY=Infinity, maxX=-Infinity, maxY=-Infinity;
+  for (const p of placed){
+    const len = p.entry.clean.length;
+    const ex = p.dir === 'H' ? p.x + len - 1 : p.x;
+    const ey = p.dir === 'H' ? p.y : p.y + len - 1;
+    minX = Math.min(minX, p.x); minY = Math.min(minY, p.y);
+    maxX = Math.max(maxX, ex); maxY = Math.max(maxY, ey);
+  }
+
+  const area = (maxX - minX + 1) * (maxY - minY + 1);
+  return { placed, minX, minY, maxX, maxY, area, disconnectedCount };
+}
+
+// A compact, order-independent fingerprint of a layout's shape — used to
+// check whether two generated grids are actually different from one another.
+function layoutSignature(layout){
+  return layout.placed
+    .map(p => p.entry.clean + ':' + (p.x - layout.minX) + ',' + (p.y - layout.minY) + ':' + p.dir)
+    .sort()
+    .join('|');
+}
+
+function buildLayout(words, avoidSignature){
+  let best = null, bestSig = null;
+  let bestAlt = null, bestAltSig = null;
+  const TRIES = 40;
+
+  function isBetter(candidate, ref){
+    return !ref ||
+      candidate.disconnectedCount < ref.disconnectedCount ||
+      (candidate.disconnectedCount === ref.disconnectedCount && candidate.area < ref.area);
+  }
+
+  for (let t=0;t<TRIES;t++){
+    // shuffle order slightly for variety, keep bias toward longer words first
+    const shuffled = words.slice().sort((a,b) => {
+      const jitter = (Math.random()-0.5) * 1.5;
+      return (b.clean.length - a.clean.length) + jitter;
+    });
+    const result = attemptLayout(shuffled);
+    const sig = layoutSignature(result);
+    if (isBetter(result, best)){ best = result; bestSig = sig; }
+    // when asked to avoid a signature (building the second, distinct grid),
+    // track the best candidate that differs from it separately
+    if (avoidSignature && sig !== avoidSignature && isBetter(result, bestAlt)){
+      bestAlt = result; bestAltSig = sig;
+    }
+  }
+
+  if (avoidSignature && bestAlt) return { layout: bestAlt, signature: bestAltSig };
+  return { layout: best, signature: bestSig };
+}
+
+/* ---------------------------------------------------------
+   Numbering + rendering
+--------------------------------------------------------- */
+
+let currentLayout = null;
+let currentEntries = null;
+// Two independent grids built from the same word list: group 1 backs the
+// image level, group 2 backs the definition level, so a student solving
+// one doesn't already know the other's shape or numbering.
+let layouts = { 1: null, 2: null };
+let entriesSets = { 1: null, 2: null };
+
+function numberEntries(layout){
+  const { placed, minX, minY } = layout;
+  const norm = placed.map(p => ({
+    entry: p.entry,
+    x: p.x - minX,
+    y: p.y - minY,
+    dir: p.dir
+  }));
+  const starts = new Map(); // "x,y" -> number
+  norm.sort((a,b) => (a.y - b.y) || (a.x - b.x));
+  let n = 1;
+  for (const p of norm){
+    const key = p.x + ',' + p.y;
+    if (!starts.has(key)){
+      starts.set(key, n);
+      n++;
+    }
+    p.number = starts.get(key);
+  }
+  return norm;
+}
+
+/* ---------------------------------------------------------
+   Génération à partir du tableau + mises à jour en direct
+--------------------------------------------------------- */
+
+let generatedSignature = null;   // liste des mots utilisés pour la grille affichée
+let entryByClean = {};
+
+function entriesFromRows(){
+  const entries = [], warnings = [];
+  const seen = new Set();
+  rows.forEach((r, i) => {
+    const raw = r.word.trim();
+    if (!raw) return;
+    const clean = cleanWord(raw);
+    if (clean.length < 2){ warnings.push('Ligne ' + (i+1) + ' : « ' + escapeHtml(raw) + ' » ignoré (mot trop court ou sans lettres).'); return; }
+    if (/[\s\-']/.test(raw.trim())) warnings.push('Ligne ' + (i+1) + ' : « ' + escapeHtml(raw) + ' » contient un espace, un tiret ou une apostrophe ; il est écrit « ' + clean + ' » dans la grille.');
+    if (seen.has(clean)){ warnings.push('Ligne ' + (i+1) + ' : « ' + escapeHtml(raw) + ' » est en double, seule la première ligne est gardée.'); return; }
+    seen.add(clean);
+    entries.push({ display: raw.toUpperCase(), clean, rowId: r.id });
+  });
+  entries.forEach(applyRowToEntry);
+  return { entries, warnings };
+}
+
+function applyRowToEntry(e){
+  const r = findRow(e.rowId) || rows.find(x => cleanWord(x.word) === e.clean);
+  if (!r) return;
+  e.img = r.emoji || '❓';
+  e.def = r.def.trim();
+  e.nonImageable = !!r.nonImageable;
+  if (r.image) e.imageOverride = r.image; else delete e.imageOverride;
+}
+
+function currentWordSignature(){
+  const seen = new Set(), list = [];
+  for (const r of rows){
+    const c = cleanWord(r.word);
+    if (c.length >= 2 && !seen.has(c)){ seen.add(c); list.push(c); }
+  }
+  return list.join('|');
+}
+
+function markStale(){
+  const note = document.getElementById('staleNote');
+  if (!generatedSignature){ note.classList.remove('show'); return; }
+  note.classList.toggle('show', currentWordSignature() !== generatedSignature);
+  liveUpdate();
+}
+
+// Définitions, emojis, images, « pas d'image », titre : mis à jour sans regénérer
+function liveUpdate(){
+  if (!layouts[1]) return;
+  for (const clean of Object.keys(entryByClean)){
+    const e = entryByClean[clean];
+    const r = rows.find(x => cleanWord(x.word) === clean);
+    if (r){ e.rowId = r.id; applyRowToEntry(e); }
+  }
+  setLevel(activeLevel);
+}
+
+function generate(){
+  const { entries, warnings } = entriesFromRows();
+  const warnBox = document.getElementById('warnings');
+  warnBox.innerHTML = '';
+
+  if (entries.length < 3){
+    showWarnings(['Il faut au moins 3 mots valides pour générer une grille.'].concat(warnings));
+    document.getElementById('output').classList.remove('ready');
+    return;
+  }
+  if (entries.length > LIMITS.maxMots){
+    showWarnings(['La liste contient ' + entries.length + ' mots : le maximum est ' + LIMITS.maxMots + '. Au-delà, la grille est illisible sur une page A4. Faites deux grilles.']);
+    return;
+  }
+
+  const result1 = buildLayout(entries);
+  const result2 = buildLayout(entries, result1.signature);
+  layouts[1] = result1.layout;
+  layouts[2] = result2.layout;
+  entriesSets[1] = numberEntries(layouts[1]);
+  entriesSets[2] = numberEntries(layouts[2]);
+  entryByClean = {};
+  entries.forEach(e => entryByClean[e.clean] = e);
+  generatedSignature = currentWordSignature();
+  document.getElementById('staleNote').classList.remove('show');
+
+  const warns = warnings.slice();
+  const totalDisconnected = layouts[1].disconnectedCount + layouts[2].disconnectedCount;
+  if (totalDisconnected > 0){
+    warns.push('Certains mots n’ont pas pu être reliés au reste de la grille (niveau 1 et/ou niveau 2) et ont été placés séparément. Cliquez à nouveau sur « Générer la grille » ou ajoutez des mots qui partagent des lettres.');
+  }
+  if (result1.signature === result2.signature){
+    warns.push('La liste de mots est trop courte pour produire deux grilles différentes : les niveaux 1 et 2 utilisent la même disposition. Ajoutez quelques mots pour varier les grilles.');
+  }
+  const longDefs = entries.filter(e => countWords(e.def) > LIMITS.defConseil).length;
+  if (longDefs) warns.push(longDefs + ' définition' + (longDefs > 1 ? 's dépassent' : ' dépasse') + ' ' + LIMITS.defConseil + ' mots : c’est long à lire pour un CE1.');
+  const noDef = entries.filter(e => !e.def).length;
+  if (noDef) warns.push(noDef + ' mot' + (noDef > 1 ? 's n’ont' : ' n’a') + ' pas de définition : le niveau 2 affichera « définition manquante ».');
+  showWarnings(warns);
+
+  document.getElementById('output').classList.add('ready');
+  setLevel(activeLevel);
+  renderSizeInfo();
+}
+
+/* Taille des cases dans le PDF : même calcul que drawLevelPage */
+const PDF_GEOM = { pageW: 210, pageH: 297, margin: 15, maxGridH: 165, maxCell: 10, minCellConseil: 8 };
+function pdfCellSize(layout){
+  const w = layout.maxX - layout.minX + 1, h = layout.maxY - layout.minY + 1;
+  return Math.min(PDF_GEOM.maxCell, (PDF_GEOM.pageW - 2*PDF_GEOM.margin) / w, PDF_GEOM.maxGridH / h);
+}
+function renderSizeInfo(){
+  const c1 = pdfCellSize(layouts[1]), c2 = pdfCellSize(layouts[2]);
+  const fmt = v => (Math.round(v*10)/10).toString().replace('.', ',') + ' mm';
+  const small = Math.min(c1, c2) < PDF_GEOM.minCellConseil;
+  const el = document.getElementById('sizeInfo');
+  el.innerHTML = '<div class="' + (small ? 'warning' : 'info') + '" style="margin:0 0 12px;">' +
+    'Cases dans le PDF : ' + fmt(c1) + ' (niveau 1), ' + fmt(c2) + ' (niveau 2).' +
+    (small ? ' C’est petit pour écrire en CE1 (8 mm conseillés) : enlevez des mots ou faites deux grilles.' : '') +
+    '</div>';
+}
+
+// Cells belonging to a word marked "non imageable" — their letter is given
+// away directly in the level-1 grid, since no fair image clue is possible.
+function computeGivenCells(){
+  const given = new Set();
+  for (const p of currentEntries){
+    if (!p.entry.nonImageable) continue;
+    const word = p.entry.clean;
+    for (let i=0;i<word.length;i++){
+      const cx = p.dir === 'H' ? p.x + i : p.x;
+      const cy = p.dir === 'H' ? p.y : p.y + i;
+      given.add(cx+','+cy);
+    }
+  }
+  return given;
+}
+
+function renderGrid(){
+  const { minX, minY, maxX, maxY } = currentLayout;
+  const width = maxX - minX + 1;
+  const height = maxY - minY + 1;
+  const cellMap = {};
+  for (const p of currentEntries){
+    const word = p.entry.clean;
+    for (let i=0;i<word.length;i++){
+      const cx = p.dir === 'H' ? p.x + i : p.x;
+      const cy = p.dir === 'H' ? p.y : p.y + i;
+      cellMap[cx+','+cy] = word[i];
+    }
+  }
+  const numberMap = {};
+  for (const p of currentEntries){
+    const key = p.x + ',' + p.y;
+    numberMap[key] = p.number;
+  }
+  const givenCells = computeGivenCells();
+
+  const table = document.getElementById('gridTable');
+  table.innerHTML = '';
+  for (let y=0;y<height;y++){
+    const tr = document.createElement('tr');
+    for (let x=0;x<width;x++){
+      const td = document.createElement('td');
+      const key = x+','+y;
+      if (cellMap[key]){
+        td.className = 'cell' + (givenCells.has(key) ? ' given' : '');
+        if (numberMap[key]){
+          const num = document.createElement('span');
+          num.className = 'num';
+          num.textContent = numberMap[key];
+          td.appendChild(num);
+        }
+        const letter = document.createElement('span');
+        letter.className = 'letter';
+        letter.textContent = cellMap[key];
+        td.appendChild(letter);
+      } else {
+        td.className = 'blocked';
+      }
+      tr.appendChild(td);
+    }
+    table.appendChild(tr);
+  }
+}
+
+function renderClues(level){
+  const across = currentEntries.filter(p => p.dir === 'H').sort((a,b) => a.number - b.number);
+  const down = currentEntries.filter(p => p.dir === 'V').sort((a,b) => a.number - b.number);
+
+  function line(p){
+    let content;
+    if (level === 1){
+      if (p.entry.nonImageable){
+        content = '<span class="clue-visual clue-given">Mot écrit dans la grille 👀</span>';
+      } else {
+        content = p.entry.imageOverride
+          ? '<span class="clue-visual"><img class="clue-img-img" src="' + p.entry.imageOverride + '" alt=""></span>'
+          : '<span class="clue-visual clue-img">' + escapeHtml(p.entry.img) + '</span>';
+      }
+    } else {
+      content = '<span class="clue-def">' + escapeHtml(p.entry.def || '(définition manquante)') + '</span>';
+    }
+    return '<div class="clue-item"><span class="clue-num">' + p.number + '.</span>' + content + '</div>';
+  }
+
+  const cluesArea = document.getElementById('cluesArea');
+  if (level === 'corr'){
+    const all = currentEntries.slice().sort((a,b) => a.number - b.number || (a.dir > b.dir ? 1 : -1));
+    cluesArea.innerHTML =
+      '<div><h3>Horizontalement</h3>' + across.map(p => '<div class="clue-item"><span class="clue-num">' + p.number + '.</span><span class="clue-def">' + escapeHtml(p.entry.display) + '</span></div>').join('') + '</div>' +
+      '<div><h3>Verticalement</h3>' + down.map(p => '<div class="clue-item"><span class="clue-num">' + p.number + '.</span><span class="clue-def">' + escapeHtml(p.entry.display) + '</span></div>').join('') + '</div>';
+  } else {
+    cluesArea.innerHTML =
+      '<div><h3>Horizontalement</h3>' + across.map(line).join('') + '</div>' +
+      '<div><h3>Verticalement</h3>' + down.map(line).join('') + '</div>';
+  }
+}
+
+function setLevel(level){
+  activeLevel = level;
+  document.getElementById('btn-lvl1').classList.toggle('active', level===1);
+  document.getElementById('btn-corr1').classList.toggle('active', level==='corr1');
+  document.getElementById('btn-lvl2').classList.toggle('active', level===2);
+  document.getElementById('btn-corr2').classList.toggle('active', level==='corr2');
+
+  const group = (level===1 || level==='corr1') ? 1 : 2;
+  currentLayout = layouts[group];
+  currentEntries = entriesSets[group];
+  if (!currentLayout || !currentEntries) return;
+
+  const title = document.getElementById('gridTitle').value || 'Mots croisés';
+  const sub = level===1 ? "Niveau 1 — retrouve le mot grâce à l'image"
+            : level==='corr1' ? 'Corrigé enseignant — niveau 1 (images)'
+            : level==='corr2' ? 'Corrigé enseignant — niveau 2 (définitions)'
+            : 'Niveau 2 — retrouve le mot grâce à la définition';
+  document.getElementById('sheetTitle').textContent = title;
+  document.getElementById('sheetSub').textContent = sub;
+
+  const isCorr = (level==='corr1' || level==='corr2');
+  const sheet = document.getElementById('sheet');
+  sheet.classList.toggle('show-solution', isCorr);
+  sheet.classList.toggle('level-1', level===1);
+
+  renderGrid();
+  renderClues(isCorr ? 'corr' : level);
+}
+
+/* ---------------------------------------------------------
+   Export PDF — chaque niveau commence sur une nouvelle page ;
+   si les indices ne tiennent pas, ils continuent page suivante
+--------------------------------------------------------- */
+
+function sanitizeFilename(s){
+  const clean = stripAccents(s || '').toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+  return (clean || 'mots-croises') + '.pdf';
+}
+
+// Emoji → petite image PNG (les polices du PDF n'affichent pas les emojis en couleur)
+function emojiToDataURL(emoji){
+  const size = 96;
+  const canvas = document.createElement('canvas');
+  canvas.width = size; canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  ctx.font = Math.round(size * 0.72) + 'px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(emoji, size / 2, size / 2 + size * 0.04);
+  return canvas.toDataURL('image/png');
+}
+
+function normalizeImageAsync(dataURL){
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = function(){
+      const maxDim = 240;
+      let w = img.width, h = img.height;
+      if (w > maxDim || h > maxDim){
+        const scale = maxDim / Math.max(w, h);
+        w = Math.round(w * scale); h = Math.round(h * scale);
+      }
+      const canvas = document.createElement('canvas');
+      canvas.width = w; canvas.height = h;
+      canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+      resolve({ data: canvas.toDataURL('image/png'), format: 'PNG', w, h });
+    };
+    img.onerror = function(){ resolve(null); };
+    img.src = dataURL;
+  });
+}
+
+// Place une image dans un carré sans la déformer
+function addImageFit(doc, img, x, y, box){
+  const r = img.w / img.h;
+  let w = box, h = box;
+  if (r > 1) h = box / r; else w = box * r;
+  doc.addImage(img.data, img.format, x + (box - w) / 2, y + (box - h) / 2, w, h);
+}
+
+function drawLevelPage(doc, level, imageCache){
+  const layout = currentLayout;
+  const { minX, minY, maxX, maxY } = layout;
+  const width = maxX - minX + 1;
+  const height = maxY - minY + 1;
+
+  const cellMap = {}, numberMap = {};
+  for (const p of currentEntries){
+    const word = p.entry.clean;
+    for (let i=0;i<word.length;i++){
+      const cx = p.dir === 'H' ? p.x + i : p.x;
+      const cy = p.dir === 'H' ? p.y : p.y + i;
+      cellMap[cx+','+cy] = word[i];
+    }
+    numberMap[p.x+','+p.y] = p.number;
+  }
+
+  const { pageW: pageWidth, pageH: pageHeight, margin } = PDF_GEOM;
+  const bottom = pageHeight - margin;
+  const title = document.getElementById('gridTitle').value || 'Mots croisés';
+  const isCorr = (level === 'corr1' || level === 'corr2');
+  const subtitle = level === 1 ? "Niveau 1 — retrouve le mot grâce à l'image"
+                 : level === 'corr1' ? 'Corrigé enseignant — niveau 1 (images)'
+                 : level === 'corr2' ? 'Corrigé enseignant — niveau 2 (définitions)'
+                 : "Niveau 2 — retrouve le mot grâce à la définition";
+
+  doc.setTextColor(31,59,77);
+  doc.setFont('helvetica','bold');
+  doc.setFontSize(18);
+  doc.text(title, margin, margin + 4);
+  doc.setFont('helvetica','normal');
+  doc.setFontSize(11);
+  doc.setTextColor(74,96,114);
+  doc.text(subtitle, margin, margin + 11);
+  doc.setTextColor(31,59,77);
+  if (!isCorr){
+    doc.setFontSize(10);
+    doc.text('Prénom : ________________________        Date : ______________', margin, margin + 18);
+  }
+
+  const gridTop = margin + (isCorr ? 14 : 24);
+  const maxGridWidth = pageWidth - margin*2;
+  const cellSize = pdfCellSize(layout);
+  const gridPixelWidth = width * cellSize;
+  const gridPixelHeight = height * cellSize;
+  const gridStartX = margin + (maxGridWidth - gridPixelWidth) / 2;
+  const gridStartY = gridTop;
+
+  doc.setDrawColor(31,59,77);
+  doc.setLineWidth(0.25);
+  const givenCells = computeGivenCells();
+
+  for (let y=0;y<height;y++){
+    for (let x=0;x<width;x++){
+      const key = x + ',' + y;
+      if (cellMap[key] === undefined) continue;
+      const cx = gridStartX + x*cellSize;
+      const cy = gridStartY + y*cellSize;
+      const isGiven = level === 1 && givenCells.has(key);
+      if (isGiven){
+        doc.setFillColor(238,246,241);
+        doc.rect(cx, cy, cellSize, cellSize, 'F');
+      }
+      doc.rect(cx, cy, cellSize, cellSize);
+      if (numberMap[key]){
+        doc.setFont('helvetica','bold');
+        doc.setFontSize(Math.max(4.5, cellSize*0.85));
+        doc.text(String(numberMap[key]), cx + 0.6, cy + cellSize*0.32);
+      }
+      if (isCorr || isGiven){
+        doc.setFont('courier','bold');
+        doc.setFontSize(cellSize * 2.1);
+        doc.text(cellMap[key], cx + cellSize/2, cy + cellSize*0.72, { align: 'center' });
+      }
+    }
+  }
+
+  const across = currentEntries.filter(p => p.dir==='H').sort((a,b)=>a.number-b.number);
+  const down = currentEntries.filter(p => p.dir==='V').sort((a,b)=>a.number-b.number);
+  const clueStartY = gridStartY + gridPixelHeight + 12;
+  const colWidth = (pageWidth - margin*2 - 10) / 2;
+  const startPage = doc.getNumberOfPages();
+  const contPages = new Set();
+
+  // Passe à la page suivante de ce niveau (la crée si besoin)
+  function nextPage(pageIdx){
+    const target = pageIdx + 1;
+    if (target > doc.getNumberOfPages()) doc.addPage();
+    doc.setPage(target);
+    if (!contPages.has(target)){
+      contPages.add(target);
+      doc.setFont('helvetica','italic');
+      doc.setFontSize(10);
+      doc.setTextColor(74,96,114);
+      doc.text(title + ' — ' + subtitle + ' (suite)', margin, margin + 4);
+      doc.setTextColor(31,59,77);
+    }
+    return target;
+  }
+
+  function drawColumn(entries, x, heading){
+    let page = startPage;
+    doc.setPage(page);
+    let y = clueStartY;
+    const top = margin + 14;
+
+    function ensure(h){
+      if (y + h > bottom){
+        page = nextPage(page);
+        y = top;
+        drawHeading(heading + ' (suite)');
+      }
+    }
+    function drawHeading(text){
+      doc.setFont('helvetica','bold');
+      doc.setFontSize(12);
+      doc.setTextColor(44,92,69);
+      doc.text(text, x, y);
+      doc.setTextColor(31,59,77);
+      y += 7;
+    }
+
+    if (!entries.length) return;
+    ensure(12);
+    drawHeading(heading);
+
+    if (level === 1){
+      // Indices images en vignettes : 3 par ligne
+      const imgSize = 12, tileW = colWidth / 3, rowH = imgSize + 5;
+      for (let i = 0; i < entries.length; i += 3){
+        ensure(rowH);
+        entries.slice(i, i + 3).forEach((p, j) => {
+          const tx = x + j * tileW;
+          const boxX = tx + 7, boxY = y - 5;
+          doc.setFont('helvetica','bold');
+          doc.setFontSize(10);
+          doc.setTextColor(31,59,77);
+          doc.text(String(p.number) + '.', tx, y + 1);
+          if (p.entry.nonImageable){
+            doc.setFont('helvetica','italic');
+            doc.setFontSize(5.8);
+            doc.setTextColor(74,96,114);
+            const lines = doc.splitTextToSize('Mot écrit dans la grille', imgSize);
+            const lh = 2.3;
+            let ty = boxY + (imgSize - lines.length * lh) / 2 + lh * 0.8;
+            for (const ln of lines){ doc.text(ln, boxX + imgSize/2, ty, { align: 'center' }); ty += lh; }
+            doc.setTextColor(31,59,77);
+          } else {
+            const img = imageCache[p.entry.clean];
+            if (img){ try { addImageFit(doc, img, boxX, boxY, imgSize); } catch(e){} }
+          }
+        });
+        y += rowH;
+      }
+    } else if (isCorr){
+      for (const p of entries){
+        ensure(6);
+        doc.setFont('helvetica','bold'); doc.setFontSize(10);
+        doc.text(String(p.number) + '.', x, y);
+        doc.setFont('helvetica','normal');
+        doc.text(p.entry.display, x + 8, y);
+        y += 6;
+      }
+    } else {
+      for (const p of entries){
+        doc.setFont('helvetica','normal'); doc.setFontSize(10);
+        const lines = doc.splitTextToSize(p.entry.def || '(définition manquante)', colWidth - 8);
+        const h = lines.length * 4.6 + 2;
+        ensure(h);
+        doc.setFont('helvetica','bold');
+        doc.text(String(p.number) + '.', x, y);
+        doc.setFont('helvetica','normal');
+        doc.text(lines, x + 8, y);
+        y += h;
+      }
+    }
+  }
+
+  drawColumn(across, margin, 'Horizontalement');
+  drawColumn(down, margin + colWidth + 10, 'Verticalement');
+  doc.setPage(doc.getNumberOfPages());
+}
+
+async function generatePDF(){
+  if (!layouts[1] || !layouts[2]) return;
+  if (!window.jspdf){
+    document.getElementById('pdfStatus').textContent = 'Le module PDF ne s’est pas chargé : vérifiez la connexion internet, ou utilisez « Imprimer ».';
+    return;
+  }
+  const status = document.getElementById('pdfStatus');
+  const btn = document.getElementById('btnPdf');
+  btn.disabled = true;
+  status.textContent = 'Préparation du PDF…';
+  liveUpdate();
+  const savedLayout = currentLayout, savedEntries = currentEntries;
+
+  try {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+
+    const imageCache = {};
+    for (const p of entriesSets[1]){
+      const entry = p.entry;
+      const src = entry.imageOverride || emojiToDataURL(entry.img);
+      const norm = await normalizeImageAsync(src);
+      if (norm) imageCache[entry.clean] = norm;
+    }
+
+    const pages = [
+      { level: 1, group: 1 }, { level: 'corr1', group: 1 },
+      { level: 2, group: 2 }, { level: 'corr2', group: 2 }
+    ];
+    pages.forEach((pg, i) => {
+      currentLayout = layouts[pg.group];
+      currentEntries = entriesSets[pg.group];
+      if (i > 0) doc.addPage();
+      drawLevelPage(doc, pg.level, imageCache);
+    });
+
+    const n = doc.getNumberOfPages();
+    doc.save(sanitizeFilename(document.getElementById('gridTitle').value));
+    status.textContent = 'PDF de ' + n + ' pages' + (n > 4 ? ' (les indices continuent sur une page suivante).' : '.');
+  } catch (err){
+    status.textContent = 'Erreur lors de la génération du PDF.';
+    console.error(err);
+  } finally {
+    currentLayout = savedLayout;
+    currentEntries = savedEntries;
+    btn.disabled = false;
+  }
+}
+
+// Démarrage : liste gardée dans le navigateur, sinon l'exemple
+setupRowEvents();
+if (!loadLocal()) rows = parseListText(DEFAULT_WORDS);
+renderRows();
+document.querySelectorAll('.w-def').forEach(autoGrow);
+</script>
+
+<!-- Aide en ligne : mode d'emploi du générateur -->
+<button id="mc-aide-btn" type="button" aria-haspopup="dialog" aria-controls="mc-aide-fond" title="Ouvrir le mode d'emploi (touche F1)">❓ Mode d'emploi</button>
+<div id="mc-aide-fond" role="dialog" aria-modal="true" aria-labelledby="mc-aide-titre">
+  <div id="mc-aide-fenetre" tabindex="-1">
+    <div class="mc-aide-entete">
+      <h1 id="mc-aide-titre">Mode d'emploi</h1>
+      <div class="mc-aide-actions">
+        <button type="button" id="mc-aide-imprimer">🖨️ Imprimer</button>
+        <button type="button" id="mc-aide-fermer" aria-label="Fermer le mode d'emploi">✕ Fermer</button>
+      </div>
+    </div>
+    <p class="mc-aide-sous-titre">Générateur de mots croisés — deux niveaux</p>
+<h2>1. Écrire les mots</h2>
+<p>Chaque ligne du tableau correspond à un mot :</p>
+<ul>
+  <li><strong>Mot</strong> : 2 lettres minimum, sans espace ni trait d'union. Les accents et les majuscules sont gérés automatiquement.</li>
+  <li><strong>Définition</strong> : elle sert d'indice au niveau 2. Un compteur indique le nombre de mots. Au-delà de 15 mots, il passe en orange : c'est long à lire pour un CE1.</li>
+  <li><strong>Image ou emoji</strong> : l'indice du niveau 1 (voir la partie 2).</li>
+</ul>
+<p>Pour aller plus vite au clavier : <strong>Entrée</strong> dans le mot passe à la définition, <strong>Entrée</strong> dans la définition passe au mot suivant ou crée une nouvelle ligne. 🗑 supprime une ligne.</p>
+<p><strong>Coller une liste</strong> : ouvrez « Coller une liste de mots » et collez un mot par ligne. Ces formats sont acceptés :</p>
+<p class="mc-aide-code">MOT ; emoji ; définition</p>
+<p class="mc-aide-code">MOT ; définition</p>
+<p>Vous pouvez aussi copier deux ou trois colonnes depuis un tableur (Excel, LibreOffice).</p>
+
+<h2>2. Ajouter les images (niveau 1)</h2>
+<p>Pour chaque mot, au choix :</p>
+<ul>
+  <li><strong>cliquez sur la case</strong> et choisissez une image sur l'ordinateur ;</li>
+  <li><strong>glissez une image</strong> sur la case ;</li>
+  <li><strong>copiez une image</strong> (par exemple depuis un site), cliquez sur la ligne du mot, puis faites <strong>Ctrl+V</strong> ;</li>
+  <li>ou tapez simplement un <strong>emoji</strong> dans le petit champ. Il sert d'indice s'il n'y a pas d'image.</li>
+</ul>
+<p>Toutes les tailles d'image sont acceptées, même les photos de téléphone : elles sont réduites automatiquement et ne sont jamais déformées.</p>
+<p><strong>Pas d'image</strong> : cochez cette case pour les mots impossibles à dessiner (PARMI, COMMENT…). Au niveau 1, le mot est alors écrit directement dans la grille. Au niveau 2, il reste à trouver avec sa définition.</p>
+
+<h2>3. Générer la grille</h2>
+<ol>
+  <li>Cliquez sur « Générer la grille ».</li>
+  <li>Le générateur fait deux grilles différentes avec les mêmes mots : une pour le niveau 1 (images), une pour le niveau 2 (définitions).</li>
+  <li>Un encadré donne la taille des cases dans le PDF. En dessous de 8 mm, c'est petit pour écrire en CE1.</li>
+</ol>
+<p>Les définitions, images et emojis modifiés ensuite s'affichent tout de suite. Si vous ajoutez ou supprimez un mot, un message vous invite à générer à nouveau la grille.</p>
+<p class="mc-aide-note">Un mot qui ne croise aucun autre est placé à part : cliquez à nouveau sur « Générer la grille » pour obtenir une autre disposition.</p>
+
+<h2>4. Combien de mots ?</h2>
+<table>
+  <thead><tr><th>Nombre de mots</th><th>Résultat</th></tr></thead>
+  <tbody>
+    <tr><td>3 à 15</td><td>Chaque niveau tient sur une page, avec de grandes cases (10 mm).</td></tr>
+    <tr><td>16 à 20</td><td>Les indices peuvent continuer sur une deuxième page.</td></tr>
+    <tr><td>21 à 50</td><td>Indices sur deux pages, et cases plus petites : moins de 8 mm à partir d'environ 30 mots. Mieux vaut faire deux grilles.</td></tr>
+    <tr><td>plus de 50</td><td>Refusé : la grille ne serait pas lisible sur une page A4.</td></tr>
+  </tbody>
+</table>
+
+<h2>5. Voir, imprimer, télécharger</h2>
+<ul>
+  <li>Les boutons <strong>Niveau 1</strong>, <strong>Corrigé niveau 1</strong>, <strong>Niveau 2</strong> et <strong>Corrigé niveau 2</strong> changent la version affichée.</li>
+  <li><strong>🖨️ Imprimer</strong> imprime la version affichée.</li>
+  <li><strong>⬇️ Télécharger le PDF</strong> fait un seul fichier, dans cet ordre : niveau 1, corrigé 1, niveau 2, corrigé 2. Chaque version commence sur une nouvelle page. Si les indices ne tiennent pas, ils continuent sur la page suivante.</li>
+</ul>
+
+<h2>6. Garder ses listes</h2>
+<ul>
+  <li>La liste en cours est gardée dans le navigateur : elle est toujours là si vous fermez la page puis la rouvrez sur le même ordinateur.</li>
+  <li><strong>💾 Enregistrer la liste</strong> crée un fichier qui contient les mots, les définitions et les images. <strong>📂 Ouvrir une liste</strong> le recharge, par exemple pour réutiliser la liste d'une semaine ou la donner à une collègue.</li>
+  <li><strong>Réinitialiser</strong> efface tout. <strong>Recharger l'exemple</strong> remplace la liste par celle de démonstration.</li>
+  <li>Les mots et les images restent sur votre ordinateur. Aucune donnée d'élève n'est demandée.</li>
+</ul>
+
+    <p class="mc-aide-pied">Conçu par Eautsu, enseignante en CE1. Licence CC BY-NC-SA 4.0.</p>
+  </div>
+</div>
+<script id="mc-aide-script">
+(function(){
+  var fond = document.getElementById('mc-aide-fond');
+  var btn = document.getElementById('mc-aide-btn');
+  var fenetre = document.getElementById('mc-aide-fenetre');
+  function ouvrir(){ fond.classList.add('ouvert'); fenetre.scrollTop = 0; fenetre.focus(); }
+  function fermer(){ fond.classList.remove('ouvert'); btn.focus(); }
+  btn.addEventListener('click', ouvrir);
+  document.getElementById('mc-aide-fermer').addEventListener('click', fermer);
+  fond.addEventListener('click', function(e){ if (e.target === fond) fermer(); });
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape' && fond.classList.contains('ouvert')) fermer();
+    if (e.key === 'F1'){ e.preventDefault(); ouvrir(); }
+  });
+  document.getElementById('mc-aide-imprimer').addEventListener('click', function(){
+    document.body.classList.add('mc-aide-impression');
+    window.print();
+  });
+  window.addEventListener('afterprint', function(){ document.body.classList.remove('mc-aide-impression'); });
+})();
+</script>
+
+<script data-goatcounter="https://euryale.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>

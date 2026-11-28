@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mode d'emploi — Générateur de mots croisés</title>
+<style>
+  body{ margin: 0; background: #f4f7f5; color: #1F3B4D; font: 16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main{ max-width: 780px; margin: 24px auto; background: #fff; padding: 26px 32px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,.08); }
+  h1{ color: #2C5C45; margin: 0 0 4px; }
+  .sous-titre{ color: #4A6072; font-style: italic; margin: 0 0 10px; }
+  h2{ font-size: 1.15rem; color: #2C5C45; border-bottom: 2px solid #2C5C45; padding-bottom: 3px; margin: 22px 0 8px; }
+  .mc-aide-code{ font-family: "Courier New", monospace; background: #EEF6F1; padding: 6px 10px; border-radius: 6px; display: inline-block; }
+  .mc-aide-note{ color: #4A6072; font-style: italic; }
+  table{ border-collapse: collapse; width: 100%; }
+  th, td{ border: 1px solid #c9d8cf; padding: 6px 10px; text-align: left; }
+  th{ background: #EEF6F1; color: #2C5C45; }
+  .retour{ display: inline-block; margin-bottom: 14px; color: #2C5C45; font-weight: 600; }
+  footer{ margin-top: 20px; font-size: .85rem; color: #4A6072; }
+  @media print{ body{ background: #fff; } main{ box-shadow: none; margin: 0; } .retour{ display: none; } }
+</style>
+</head>
+<body>
+<main>
+<a class="retour" href="./">← Retour au générateur</a>
+<h1>Mode d'emploi</h1>
+<p class="sous-titre">Générateur de mots croisés — deux niveaux</p>
+<h2>1. Écrire les mots</h2>
+<p>Chaque ligne du tableau correspond à un mot :</p>
+<ul>
+  <li><strong>Mot</strong> : 2 lettres minimum, sans espace ni trait d'union. Les accents et les majuscules sont gérés automatiquement.</li>
+  <li><strong>Définition</strong> : elle sert d'indice au niveau 2. Un compteur indique le nombre de mots. Au-delà de 15 mots, il passe en orange : c'est long à lire pour un CE1.</li>
+  <li><strong>Image ou emoji</strong> : l'indice du niveau 1 (voir la partie 2).</li>
+</ul>
+<p>Pour aller plus vite au clavier : <strong>Entrée</strong> dans le mot passe à la définition, <strong>Entrée</strong> dans la définition passe au mot suivant ou crée une nouvelle ligne. 🗑 supprime une ligne.</p>
+<p><strong>Coller une liste</strong> : ouvrez « Coller une liste de mots » et collez un mot par ligne. Ces formats sont acceptés :</p>
+<p class="mc-aide-code">MOT ; emoji ; définition</p>
+<p class="mc-aide-code">MOT ; définition</p>
+<p>Vous pouvez aussi copier deux ou trois colonnes depuis un tableur (Excel, LibreOffice).</p>
+
+<h2>2. Ajouter les images (niveau 1)</h2>
+<p>Pour chaque mot, au choix :</p>
+<ul>
+  <li><strong>cliquez sur la case</strong> et choisissez une image sur l'ordinateur ;</li>
+  <li><strong>glissez une image</strong> sur la case ;</li>
+  <li><strong>copiez une image</strong> (par exemple depuis un site), cliquez sur la ligne du mot, puis faites <strong>Ctrl+V</strong> ;</li>
+  <li>ou tapez simplement un <strong>emoji</strong> dans le petit champ. Il sert d'indice s'il n'y a pas d'image.</li>
+</ul>
+<p>Toutes les tailles d'image sont acceptées, même les photos de téléphone : elles sont réduites automatiquement et ne sont jamais déformées.</p>
+<p><strong>Pas d'image</strong> : cochez cette case pour les mots impossibles à dessiner (PARMI, COMMENT…). Au niveau 1, le mot est alors écrit directement dans la grille. Au niveau 2, il reste à trouver avec sa définition.</p>
+
+<h2>3. Générer la grille</h2>
+<ol>
+  <li>Cliquez sur « Générer la grille ».</li>
+  <li>Le générateur fait deux grilles différentes avec les mêmes mots : une pour le niveau 1 (images), une pour le niveau 2 (définitions).</li>
+  <li>Un encadré donne la taille des cases dans le PDF. En dessous de 8 mm, c'est petit pour écrire en CE1.</li>
+</ol>
+<p>Les définitions, images et emojis modifiés ensuite s'affichent tout de suite. Si vous ajoutez ou supprimez un mot, un message vous invite à générer à nouveau la grille.</p>
+<p class="mc-aide-note">Un mot qui ne croise aucun autre est placé à part : cliquez à nouveau sur « Générer la grille » pour obtenir une autre disposition.</p>
+
+<h2>4. Combien de mots ?</h2>
+<table>
+  <thead><tr><th>Nombre de mots</th><th>Résultat</th></tr></thead>
+  <tbody>
+    <tr><td>3 à 15</td><td>Chaque niveau tient sur une page, avec de grandes cases (10 mm).</td></tr>
+    <tr><td>16 à 20</td><td>Les indices peuvent continuer sur une deuxième page.</td></tr>
+    <tr><td>21 à 50</td><td>Indices sur deux pages, et cases plus petites : moins de 8 mm à partir d'environ 30 mots. Mieux vaut faire deux grilles.</td></tr>
+    <tr><td>plus de 50</td><td>Refusé : la grille ne serait pas lisible sur une page A4.</td></tr>
+  </tbody>
+</table>
+
+<h2>5. Voir, imprimer, télécharger</h2>
+<ul>
+  <li>Les boutons <strong>Niveau 1</strong>, <strong>Corrigé niveau 1</strong>, <strong>Niveau 2</strong> et <strong>Corrigé niveau 2</strong> changent la version affichée.</li>
+  <li><strong>🖨️ Imprimer</strong> imprime la version affichée.</li>
+  <li><strong>⬇️ Télécharger le PDF</strong> fait un seul fichier, dans cet ordre : niveau 1, corrigé 1, niveau 2, corrigé 2. Chaque version commence sur une nouvelle page. Si les indices ne tiennent pas, ils continuent sur la page suivante.</li>
+</ul>
+
+<h2>6. Garder ses listes</h2>
+<ul>
+  <li>La liste en cours est gardée dans le navigateur : elle est toujours là si vous fermez la page puis la rouvrez sur le même ordinateur.</li>
+  <li><strong>💾 Enregistrer la liste</strong> crée un fichier qui contient les mots, les définitions et les images. <strong>📂 Ouvrir une liste</strong> le recharge, par exemple pour réutiliser la liste d'une semaine ou la donner à une collègue.</li>
+  <li><strong>Réinitialiser</strong> efface tout. <strong>Recharger l'exemple</strong> remplace la liste par celle de démonstration.</li>
+  <li>Les mots et les images restent sur votre ordinateur. Aucune donnée d'élève n'est demandée.</li>
+</ul>
+
+<footer>Conçu par Eautsu, enseignante en CE1. Licence <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr">CC BY-NC-SA 4.0</a>.</footer>
+</main>
+<script data-goatcounter="https://euryale.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>

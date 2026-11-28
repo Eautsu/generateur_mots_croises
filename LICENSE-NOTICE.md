@@ -1,0 +1,9 @@
+# Licence
+
+Générateur de mots croisés — © Eautsu
+
+Ce projet est mis à disposition selon les termes de la licence
+Creative Commons Attribution - Pas d'Utilisation Commerciale - Partage dans les Mêmes Conditions 4.0 International (CC BY-NC-SA 4.0).
+
+Résumé : https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr
+Texte juridique complet : https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode.fr
