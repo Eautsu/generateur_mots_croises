@@ -34,8 +34,3 @@ Conçu par Eautsu, enseignante en CE1.
 Sous licence [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr) : vous pouvez l'utiliser, le modifier et le partager, sans usage commercial, en citant l'autrice et en gardant la même licence.
 
 Vos retours sont les bienvenus dans les [*issues*](https://github.com/Eautsu/generateur_mots_croises/issues) du dépôt GitHub ou dans les tickets de La Forge.
-
-## Mise en ligne (pour l'autrice)
-
-- **La Forge** : le fichier `.gitlab-ci.yml` publie les pages à chaque modification de la branche principale.
-- **GitHub** (https://eautsu.github.io/generateur_mots_croises/) : `Settings → Pages`, source « Deploy from a branch », branche `main`, dossier `/ (root)`. Le fichier `.gitlab-ci.yml` est ignoré par GitHub.
